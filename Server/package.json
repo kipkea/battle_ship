@@ -1,0 +1,12 @@
+{
+  "name": "battleship-online-relay",
+  "version": "1.0.0",
+  "description": "Zero-dependency WebSocket Relay Server for Battleship Unity 3D/2D Online Multiplayer",
+  "main": "relay_server.js",
+  "scripts": {
+    "start": "node relay_server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
