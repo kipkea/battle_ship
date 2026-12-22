@@ -1,0 +1,37 @@
+[Unit]
+Description=Battleship Online Relay (Django Channels + Daphne Unix Socket)
+After=network.target
+
+[Service]
+Type=simple
+# เปลี่ยน User ให้ตรงกับเครื่อง AWS Debian ของคุณ (เช่น admin หรือ ubuntu)
+User=admin
+Group=www-data
+UMask=0007
+
+# systemd จะสร้าง /run/battleship-relay ให้อัตโนมัติทุกครั้งที่เปิดเครื่อง
+RuntimeDirectory=battleship-relay
+RuntimeDirectoryMode=0775
+
+WorkingDirectory=/opt/battle_ship/Server/django_relay
+ExecStart=/opt/battle_ship/Server/django_relay/venv/bin/daphne \
+    -u /run/battleship-relay/battleship.sock \
+    --proxy-headers \
+    relay_project.asgi:application
+
+Restart=always
+RestartSec=3
+
+Environment=DJANGO_SECRET_KEY=change-this-to-a-long-random-secret
+Environment=DJANGO_DEBUG=0
+Environment=DJANGO_ALLOWED_HOSTS=*
+Environment=DB_PATH=/opt/battle_ship/Server/django_relay/data/battleship_analytics.sqlite3
+Environment=LOG_TZ=Asia/Bangkok
+# ตั้งรหัสลับสำหรับ GET /ws/battleship/stats/?key=...
+Environment=ADMIN_STATS_KEY=change-this-stats-secret
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
