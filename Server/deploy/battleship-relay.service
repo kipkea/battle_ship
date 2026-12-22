@@ -1,0 +1,32 @@
+[Unit]
+Description=Battleship Online WebSocket Relay Server (Unix Socket + SQLite)
+After=network.target
+
+[Service]
+Type=simple
+# เปลี่ยน User ให้ตรงกับเครื่อง AWS Debian (เช่น admin หรือ ubuntu)
+# Group=www-data + UMask=0007 เพื่อให้ Nginx เข้าถึงไฟล์ .sock ได้ทันที
+User=admin
+Group=www-data
+UMask=0007
+
+# systemd จะสร้างโฟลเดอร์ /run/battleship-relay ให้อัตโนมัติทุกครั้งที่เปิดเครื่อง
+RuntimeDirectory=battleship-relay
+RuntimeDirectoryMode=0775
+
+WorkingDirectory=/opt/battle_ship/Server
+ExecStart=/usr/bin/node /opt/battle_ship/Server/relay_server.js
+Restart=always
+RestartSec=3
+
+Environment=SOCKET_PATH=/run/battleship-relay/battleship.sock
+Environment=DB_PATH=/opt/battle_ship/Server/data/battleship_analytics.db
+Environment=LOG_TZ=Asia/Bangkok
+# ตั้งรหัสลับเพื่อเปิดดูสถิติ SQLite ผ่าน GET /ws/battleship/stats?key=...
+# Environment=ADMIN_STATS_KEY=change-this-secret-key
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

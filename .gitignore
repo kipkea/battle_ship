@@ -56,6 +56,12 @@ yarn-debug.log*
 yarn-error.log*
 .env
 .env.local
+Server/logs/
+Server/data/
+*.db
+*.db-wal
+*.db-shm
+*.sock
 
 # =========================
 # OS & Temporary Files
